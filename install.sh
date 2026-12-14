@@ -132,6 +132,12 @@ install_alacritty_macos() {
     ditto "$mountpoint/Alacritty.app" "$app_dir/Alacritty.app"
     hdiutil detach "$mountpoint" >/dev/null
     ln -sfn "$app_dir/Alacritty.app/Contents/MacOS/alacritty" "$HOME/.local/bin/alacritty"
+
+    if ! spctl --assess --type execute "$app_dir/Alacritty.app" >/dev/null 2>&1; then
+      echo "Warning: macOS Gatekeeper cannot verify this Alacritty release." >&2
+      echo "Open it from Finder with Control-click > Open, then choose Open." >&2
+      echo "If prompted, use System Settings > Privacy & Security > Open Anyway." >&2
+    fi
   else
     rmdir "$mountpoint"
     echo "Warning: could not mount the Alacritty release DMG." >&2
