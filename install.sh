@@ -76,10 +76,23 @@ install_rust_toolchain() {
 }
 
 install_jetbrains_mono_macos() {
-  if brew list --cask font-jetbrains-mono-nerd-font >/dev/null 2>&1; then
+  local font_dir="$HOME/Library/Fonts"
+
+  if find "$font_dir" -maxdepth 1 -type f -name 'JetBrainsMonoNerdFont*.ttf' -print -quit 2>/dev/null | grep -q .; then
     return
   fi
-  brew install --cask font-jetbrains-mono-nerd-font
+
+  if brew list --cask font-jetbrains-mono-nerd-font >/dev/null 2>&1; then
+    echo "JetBrainsMono Nerd Font is registered with Homebrew but missing from $font_dir; reinstalling it."
+    brew reinstall --cask font-jetbrains-mono-nerd-font
+  else
+    brew install --cask font-jetbrains-mono-nerd-font
+  fi
+
+  if ! find "$font_dir" -maxdepth 1 -type f -name 'JetBrainsMonoNerdFont*.ttf' -print -quit 2>/dev/null | grep -q .; then
+    echo "JetBrainsMono Nerd Font installation did not place font files in $font_dir." >&2
+    return 1
+  fi
 }
 
 install_vlc_macos() {
