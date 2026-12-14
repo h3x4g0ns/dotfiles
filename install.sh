@@ -5,6 +5,34 @@ DOTFILES_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 OS="$(uname -s)"
 export PATH="$HOME/.local/bin:$PATH"
 
+install_homebrew_macos() {
+  local brew_bin
+
+  if command -v brew >/dev/null 2>&1; then
+    return
+  fi
+
+  if [ "$(uname -m)" = "arm64" ]; then
+    brew_bin="/opt/homebrew/bin/brew"
+  else
+    brew_bin="/usr/local/bin/brew"
+  fi
+
+  if [ ! -x "$brew_bin" ]; then
+    echo "Homebrew is not installed; installing it now."
+    NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+  fi
+
+  if [ -x "$brew_bin" ]; then
+    export PATH="$(dirname "$brew_bin"):$PATH"
+  fi
+
+  if ! command -v brew >/dev/null 2>&1; then
+    echo "Homebrew installation did not provide a usable brew command." >&2
+    exit 1
+  fi
+}
+
 install_brew_packages() {
   local packages=(zsh git gh curl fzf tmux wget tree htop ripgrep ncdu speedtest-cli make cmake node npm fastfetch bat yq neovim starship go lazygit zoxide btop tailscale macmon)
   local missing=()
@@ -129,10 +157,7 @@ install_lazygit_linux() {
 
 case "$OS" in
   Darwin)
-    if ! command -v brew >/dev/null 2>&1; then
-      echo "Homebrew is required on macOS: https://brew.sh" >&2
-      exit 1
-    fi
+    install_homebrew_macos
     install_brew_packages
     install_alacritty_macos
     install_jetbrains_mono_macos
